@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minhas questões</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f4f3;--card:#fff;--ink:#1d1a1f;--mute:#6f666c;--line:#e8e0e2;--acc:#a8385f;--on:#fff;--ok:#d6efdd;--no:#fbd5d0;--pink:#f0b4c0;--soft:#fbe7ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#171416;--card:#231e22;--ink:#f6eef0;--mute:#b9aab0;--line:#41363c;--acc:#f3a9bb;--on:#32101b;--ok:#1f4a31;--no:#5c2a2a;--soft:#3a272d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171416;--card:#231e22;--ink:#f6eef0;--mute:#b9aab0;--line:#41363c;--acc:#f3a9bb;--on:#32101b;--ok:#1f4a31;--no:#5c2a2a;--soft:#3a272d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px 60px}
+h1{margin:0 0 12px;font-size:1.7rem}h2{font-size:1.15rem}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+input,select,textarea{width:100%;margin-bottom:10px}
+button{cursor:pointer}
+.main,nav button[aria-current="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:8px;padding:16px;margin:16px 0;overflow-wrap:anywhere}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;white-space:pre-wrap}
+.ok{background:var(--ok)}.no{background:var(--no)}
+.q{white-space:pre-wrap}small{color:var(--mute)}
+.ladder{display:flex;gap:4px;margin:8px 0}.ladder i{flex:1;height:8px;background:var(--line);border-radius:2px}.ladder i.on{background:var(--acc)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+h1,h2,.topic b{font-family:Poppins,system-ui,sans-serif;line-height:1.2}
+h1{font-size:2.2rem;color:#1d1a1f;background:var(--pink);padding:34px 24px;border-radius:28px;margin-bottom:18px}
+#topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+#topics h2{grid-column:1/-1;margin:8px 0 0}
+#setup[hidden]+#topics{display:none}
+.topic{text-align:left;border:1px solid var(--line);border-radius:22px;padding:18px}
+.topic span{display:inline-block;min-width:40px;text-align:center;padding:7px;margin-right:10px;border-radius:13px;background:var(--pink);color:#1d1a1f;font-weight:700}
+.topic small{display:block;border-top:1px dashed var(--line);margin-top:14px;padding-top:10px}
+nav{background:var(--card);padding:6px;border-radius:99px;flex-wrap:nowrap}
+nav button{flex:1;border:0;border-radius:99px;font-weight:700;padding:10px 4px;font-size:.95rem}
+nav button[aria-current="true"]{background:var(--soft);color:var(--acc)}
+.card{border:1px solid var(--line);border-radius:22px;padding:22px}
+label{font-weight:700}
+input,select,textarea{background:var(--bg);border:2px solid var(--line);border-radius:12px;margin-top:4px;font-weight:400}
+button{border-radius:12px;border-width:2px}
+button.main{font-weight:700;padding:12px 22px;background:var(--pink);border-color:var(--pink);color:#1d1a1f}
+.opt{padding:14px 16px;border-radius:14px}
+.opt:hover:enabled{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ladder i{height:12px;border-radius:99px}.ladder i.on{background:var(--pink)}
+th{color:var(--acc)}
+.bar{display:grid;grid-template-columns:6.5em 1fr 8em;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}.bar i{display:block;height:14px;border-radius:99px;background:var(--pink)}
+#stats h2{margin-top:0}input[type=checkbox]{width:auto;margin-right:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Minhas questões</h1>
+<form id="login" class="card" hidden>
+<label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+<label>Senha<input id="pass" type="password" autocomplete="current-password" required></label>
+<button class="main">Entrar</button>
+</form>
+<div id="app" hidden>
+<nav id="nav"><button data-v="study">Estudar</button><button data-v="admin">Administrar</button><button data-v="stats">Desempenho</button></nav>
+<p id="status" role="status"><small>Carregando suas questões…</small></p>
+
+<section id="study">
+<div id="setup" class="card">
+<label>Tópico<select id="fT"></select></label>
+<label>Período<select id="fP"></select></label>
+<label>Dificuldade<select id="fD"></select></label>
+<label>Modo<select id="fM"><option value="due">Revisão de hoje (e novas)</option><option value="all">Todas</option></select></label>
+<button class="main" id="start">Iniciar questões</button>
+<p id="msg" role="status"></p>
+</div>
+<div id="topics"></div>
+<div id="quiz"></div>
+</section>
+
+<section id="admin">
+<div class="card">
+<h2 id="formTitle">Nova questão</h2>
+<input id="t" placeholder="Tópico (ex.: Cardiologia)" aria-label="Tópico">
+<input id="p" placeholder="Período (ex.: 5º período)" aria-label="Período">
+<select id="d" aria-label="Dificuldade"><option>Fácil</option><option selected>Média</option><option>Difícil</option></select>
+<textarea id="q" rows="4" placeholder="Enunciado" aria-label="Enunciado"></textarea>
+<textarea id="o" rows="5" placeholder="Alternativas, uma por linha (sem A, B, C)" aria-label="Alternativas"></textarea>
+<input id="c" placeholder="Letra da correta (ex.: B)" aria-label="Letra da correta" maxlength="1">
+<textarea id="e" rows="3" placeholder="Explicação (opcional)" aria-label="Explicação"></textarea>
+<div class="row"><button class="main" id="save">Salvar questão</button><button id="clear">Limpar</button></div>
+<p id="amsg" role="status"></p>
+</div>
+<div id="list"></div>
+</section>
+
+<section id="stats"></section>
+<p><button id="out">Sair</button></p>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+// PREENCHA COM OS DADOS DO SEU PROJETO (só a chave publishable, nunca a secret)
+const SUPABASE_URL="https://sfirdaemldgwmjwwgccp.supabase.co";
+const SUPABASE_KEY="sb_publishable_bLJDMGBpvhDz_-WGjm7rqQ_olUffZgU";
+const $=id=>document.getElementById(id), GAPS=[0,1,3,7,16,35];
+let Q={}, col=null, view="study", editing=null, run=[], i=0, t0=0, ready=false;
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const today=(add=0)=>{const d=new Date();d.setDate(d.getDate()+add);return d.toLocaleDateString("sv")};
+const all=()=>Object.entries(Q).map(([id,v])=>({id,...v}));
+
+async function put(id,data){
+  Q[id]=data;
+  if(!col)return true;
+  try{await col.doc(id).set(data);return true}
+  catch(err){$("status").textContent="Não consegui salvar. Tente de novo.";return false}
+}
+function show(v){
+  view=v;
+  for(const s of ["study","admin","stats"])$(s).hidden=s!==v;
+  for(const b of $("nav").children)b.setAttribute("aria-current",b.dataset.v===v);
+  refresh();
+}
+function refresh(){
+  for(const [id,k] of [["fT","t"],["fP","p"],["fD","d"]]){
+    const s=$(id), cur=s.value;
+    s.replaceChildren(new Option("Tudo",""),...[...new Set(all().map(x=>x[k]).filter(Boolean))].sort().map(v=>new Option(v,v)));
+    s.value=cur; if(s.selectedIndex<0)s.value="";
+  }
+  const names=[...new Set(all().map(x=>x.t))].sort();
+  $("topics").replaceChildren(...(names.length?[el("h2","Temas")]:[]),...names.map((name,n)=>{
+    const mine=all().filter(x=>x.t===name), b=el("button",null,"topic");
+    b.append(el("span",n+1),el("b",name),el("small",`Questões: ${mine.length}. Para revisar hoje: ${mine.filter(x=>x.due<=today()).length}`));
+    b.onclick=()=>{$("fT").value=name;$("setup").scrollIntoView()};
+    return b;
+  }));
+  if(view==="admin")drawList();
+  if(view==="stats")drawStats();
+}
+function drawList(){
+  const L=$("list");L.replaceChildren(el("h2",all().length+" questões salvas"));
+  for(const x of all()){
+    const c=el("div",null,"card"), ed=el("button","Editar"), del=el("button","Excluir"), r=el("div",null,"row");
+    c.append(el("small",[x.t,x.p,x.d].filter(Boolean).join(", ")),el("div",x.q,"q"));
+    ed.onclick=()=>{editing=x.id;for(const k of ["t","p","d","q","e"])$(k).value=x[k];$("o").value=x.o.join("\n");$("c").value="ABCDEFGH"[x.c];$("formTitle").textContent="Editar questão";$("formTitle").scrollIntoView()};
+    del.onclick=async()=>{
+      if(del.textContent==="Excluir"){del.textContent="Confirmar exclusão";return}
+      try{if(col)await col.doc(x.id).delete();delete Q[x.id];if(editing===x.id)reset();refresh()}
+      catch(err){$("status").textContent="Não consegui excluir. Tente de novo."}
+    };
+    r.append(ed,del);c.append(r);L.append(c);
+  }
+}
+function reset(){editing=null;for(const k of ["q","o","c","e"])$(k).value="";$("formTitle").textContent="Nova questão"}
+$("clear").onclick=reset;
+$("save").onclick=async()=>{
+  if(!ready){$("amsg").textContent="Aguarde o carregamento.";return}
+  const o=$("o").value.split("\n").map(s=>s.trim()).filter(Boolean), l=$("c").value.trim().toUpperCase(), c=l?"ABCDEFGH".indexOf(l):-1;
+  if(!$("t").value.trim()||!$("q").value.trim()||o.length<2||o.length>8||c<0||c>=o.length){$("amsg").textContent="Preencha tópico, enunciado, de 2 a 8 alternativas e a letra correta.";return}
+  const old=Q[editing]||{box:0,due:today(),h:0,m:0,s:0,note:""};
+  const data={...old,t:$("t").value.trim(),p:$("p").value.trim(),d:$("d").value,q:$("q").value.trim(),o,c,e:$("e").value.trim()};
+  $("save").disabled=true;
+  if(await put(editing||"q"+Date.now(),data)){reset();$("amsg").textContent="Questão salva.";refresh()}
+  $("save").disabled=false;
+};
+$("start").onclick=()=>{
+  run=all().filter(x=>(!$("fT").value||x.t===$("fT").value)&&(!$("fP").value||x.p===$("fP").value)&&(!$("fD").value||x.d===$("fD").value)&&($("fM").value==="all"||x.due<=today())).map(x=>x.id).sort(()=>Math.random()-.5);
+  $("msg").textContent=run.length?"":all().length?"Nada para revisar com esses filtros. Escolha o modo “Todas”.":"Cadastre sua primeira questão na aba Administrar.";
+  if(run.length){i=0;$("setup").hidden=true;ask()}
+};
+function end(){$("quiz").replaceChildren();$("setup").hidden=false;refresh()}
+function ask(){
+  while(i<run.length&&!Q[run[i]])i++;
+  if(i>=run.length){end();$("msg").textContent="Sessão concluída.";return}
+  const id=run[i], x=Q[id], c=el("div",null,"card"), out=el("button","Encerrar sessão");
+  c.append(el("small",`Questão ${i+1} de ${run.length}, ${x.t}, ${x.d}`),el("p",x.q,"q"));
+  const guess=el("input"), gl=el("label");guess.type="checkbox";gl.append(guess,"Estou chutando");c.append(gl);
+  const opts=x.o.map((t,n)=>{const b=el("button","ABCDEFGH"[n]+") "+t,"opt");b.onclick=()=>answer(n);c.append(b);return b});
+  out.onclick=end;$("quiz").replaceChildren(c,out);t0=Date.now();
+  async function answer(n){
+    const sec=Math.round((Date.now()-t0)/1000), right=n===x.c, box=right?Math.min(Q[id].box+1,5):0;
+    opts.forEach(b=>b.disabled=true);opts[x.c].classList.add("ok");if(!right)opts[n].classList.add("no");
+    guess.disabled=true;
+    const data={...Q[id],l:[...(Q[id].l||[]),{d:today(),r:+right,g:+guess.checked}].slice(-100),box,due:today(GAPS[box]),h:Q[id].h+right,m:Q[id].m+!right,s:Q[id].s+sec};
+    const ladder=el("div",null,"ladder");for(let k=1;k<=5;k++)ladder.append(el("i",null,k<=box?"on":""));
+    const note=el("textarea"), sv=el("button","Salvar comentário"), next=el("button","Próxima questão","main"), r=el("div",null,"row");
+    note.value=data.note;note.placeholder="Seu comentário sobre a questão";note.setAttribute("aria-label",note.placeholder);
+    c.append(el("p",`${right?"Você acertou":"Você errou"} em ${sec} s. ${box?"Volta em "+GAPS[box]+" dia(s).":"Continua na revisão de hoje."}`),ladder,el("p",x.e,"q"),note);
+    sv.onclick=async()=>{if(await put(id,{...Q[id],note:note.value}))sv.textContent="Comentário salvo"};
+    note.oninput=()=>sv.textContent="Salvar comentário";
+    next.onclick=async()=>{next.disabled=true;if(note.value!==Q[id].note)await put(id,{...Q[id],note:note.value});i++;ask()};
+    r.append(next,sv);c.append(r);
+    if(!right){
+      const why=el("select");why.setAttribute("aria-label","Motivo do erro");
+      why.append(new Option("Por que errei? (opcional)",""),...["Falta de conteúdo","Desatenção","Interpretação"].map(v=>new Option(v,v)));
+      why.onchange=()=>{const l=[...Q[id].l];l[l.length-1]={...l[l.length-1],w:why.value};put(id,{...Q[id],l})};
+      c.insertBefore(why,note);
+    }
+    await put(id,data);
+  }
+}
+function card(title,...kids){const c=el("div",null,"card scroll");c.append(el("h2",title),...kids);return c}
+function bar(label,value,max,text){const r=el("div",null,"bar"), track=el("span"), f=el("i");f.style.width=(max?value/max*100:0)+"%";track.append(f);r.append(el("span",label),track,el("span",text));return r}
+function table(label,key){
+  const g={}, tot={h:0,m:0,s:0};
+  for(const x of all()){const a=g[x[key]||"Sem "+label.toLowerCase()]||={h:0,m:0,s:0};for(const k in tot){a[k]+=x[k];tot[k]+=x[k]}}
+  const row=(name,a,tag="td")=>{const tr=el("tr"),n=a.h+a.m;[name,a.h,a.m,n?Math.round(a.h/n*100)+"%":"sem dados",n?Math.round(a.s/n)+" s":"sem dados"].forEach(v=>tr.append(el(tag,v)));return tr};
+  const t=el("table"), head=el("tr");[label,"Acertos","Erros","Aproveitamento","Tempo médio"].forEach(v=>head.append(el("th",v)));
+  t.append(head,...Object.entries(g).map(([k,a])=>row(k,a)),row("Total",tot,"th"));
+  return card("Por "+label.toLowerCase(),t);
+}
+function drawStats(){
+  const qs=all(), log=qs.flatMap(x=>x.l||[]), days=new Set(log.map(a=>a.d));
+  let streak=0;for(let k=days.has(today())?0:1;days.has(today(-k));k++)streak++;
+  const habit=card("Constância",el("p",`Sequência atual: ${streak} dia(s). Dias estudados: ${days.size}.`));
+  const daily=[...Array(7)].map((_,k)=>today(k-6)).map(d=>[d,log.filter(a=>a.d===d).length]);
+  habit.append(...daily.map(([d,n])=>bar(d.slice(8)+"/"+d.slice(5,7),n,Math.max(...daily.map(v=>v[1])),n+" resolvidas")));
+  const weeks=card("Evolução por semana",el("small","Cada linha é um período de 7 dias, identificado pela data final."));
+  for(let k=5;k>=0;k--){
+    const a=log.filter(v=>v.d>=today(-7*k-6)&&v.d<=today(-7*k)), pct=a.length?Math.round(a.filter(v=>v.r).length/a.length*100):0, end=today(-7*k);
+    weeks.append(bar(end.slice(8)+"/"+end.slice(5,7),pct,100,a.length?pct+"%":"sem dados"));
+  }
+  const next=card("Próximas revisões",el("p",`Hoje: ${qs.filter(x=>x.due<=today()).length}. Amanhã: ${qs.filter(x=>x.due===today(1)).length}. Nos próximos 7 dias (sem contar hoje): ${qs.filter(x=>x.due>today()&&x.due<=today(7)).length}.`));
+  const worst=qs.filter(x=>x.m>0).sort((a,b)=>b.m-a.m).slice(0,10), hard=card("Questões que você mais erra");
+  if(worst.length){
+    hard.append(...worst.map(x=>el("p",`${x.m} erro(s), ${x.t}: ${x.q.slice(0,90)}${x.q.length>90?"…":""}`)));
+    const redo=el("button","Refazer essas questões","main");
+    redo.onclick=()=>{run=worst.map(x=>x.id);i=0;show("study");$("setup").hidden=true;$("msg").textContent="";ask()};
+    hard.append(redo);
+  }else hard.append(el("p","Nenhum erro registrado."));
+  const sure=card("Certeza da resposta");
+  for(const [name,g] of [["Com certeza",0],["Chutando",1]]){const a=log.filter(v=>v.g===g), h=a.filter(v=>v.r).length;sure.append(bar(name,h,a.length,a.length?`${h} de ${a.length} certas`:"sem dados"))}
+  const why=card("Motivo dos erros"), wrong=log.filter(v=>v.w);
+  for(const w of ["Falta de conteúdo","Desatenção","Interpretação"]){const n=wrong.filter(v=>v.w===w).length;why.append(bar(w,n,wrong.length,String(n)))}
+  $("stats").replaceChildren(next,hard,weeks,habit,table("Tópico","t"),table("Dificuldade","d"),table("Período","p"),sure,why);
+}
+for(const b of $("nav").children)b.onclick=()=>show(b.dataset.v);
+show("study");
+let sb=null;
+const rows=()=>sb.from("questoes");
+const check=({error})=>{if(error)throw error};
+const store={doc:id=>({
+  set:async dados=>check(await rows().upsert({id,dados})),
+  delete:async()=>check(await rows().delete().eq("id",id))
+})};
+async function load(){
+  const found={};
+  for(let from=0;;from+=500){
+    const {data,error}=await rows().select("id,dados").order("id").range(from,from+499);
+    if(error){$("status").textContent="Não consegui carregar suas questões. Confira a internet e recarregue.";return}
+    for(const r of data)found[r.id]=r.dados;
+    if(data.length<500)break;
+  }
+  Q=found;ready=true;$("status").textContent="";refresh();
+}
+function session(s){
+  $("login").hidden=!!s;$("app").hidden=!s;
+  if(s){col=store;load()}else{col=null;ready=false;Q={};$("status").textContent="";$("quiz").replaceChildren();$("setup").hidden=false;reset();refresh()}
+}
+try{
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.getSession().then(({data})=>session(data.session));
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==="SIGNED_IN"&&!col||ev==="SIGNED_OUT")setTimeout(()=>session(s))});
+  $("login").onsubmit=async e=>{
+    e.preventDefault();$("status").textContent="Entrando…";
+    const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("pass").value});
+    $("status").textContent=error?"Não consegui entrar. Confira e-mail e senha.":"";
+    $("pass").value="";
+  };
+  $("out").onclick=()=>sb.auth.signOut();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&col&&$("quiz").childElementCount===0)load()});
+}catch(err){$("status").textContent="Falta preencher a URL e a chave do Supabase no arquivo index.html."}
+</script>
+</body>
+</html>
